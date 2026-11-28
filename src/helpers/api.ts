@@ -1,0 +1,49 @@
+export const onSubmitEvent = async (id: number | undefined, password: string | undefined) => {
+   if (!Number.isInteger(id) || !password) {
+      console.error('Employee ID and password are required')
+      return
+   }
+   try {
+      const response = await fetch('/api/login', {
+         method: 'POST',
+         headers: { 'Content-Type': 'application/json' },
+         body: JSON.stringify({ employeeId: id, password: password }),
+      })
+      const data = await response.json()
+      console.log('Login response:', response.status, data)
+      if (!response.ok) {
+         console.log(data.error)
+         return
+      }
+      return response.status
+   } catch (error) {
+      console.error('login request failed: ', error);
+   }
+}
+
+export const fetchJobs = async () => {
+   try {
+      const response = await fetch('/api/jobs', {
+         method: 'GET',
+      })
+      if (!response.ok) {
+         throw new Error(`Request failed: ${response.status}`)
+      }
+      return await response.json()
+   } catch (error) {
+      console.log('Error while fetching jobs', error)
+      return undefined
+   }
+}
+export const fetchChecklistWithId = async (jobId: number) => {
+   try {
+      const response = await fetch(`/api/jobs/${jobId}/checklist`, { method: 'GET' })
+      if (!response.ok) {
+         throw new Error(`Request failed: ${response.status}`)
+      }
+      return response.json()
+   } catch (error) {
+      console.log('Error while fetching checklist with id', error)
+      return undefined
+   }
+}

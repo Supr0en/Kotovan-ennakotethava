@@ -1,0 +1,102 @@
+import express from 'express'
+import db from './database.js'
+
+const app = express()
+app.use(express.json())
+
+app.listen(3000, () => {
+   console.log('Express listening on port 3000')
+})
+
+app.post('/api/login', (request, response) => {
+   const employeeId = Number(request.body?.employeeId);
+   const password = request.body?.password;
+
+   const employee = db.prepare(`
+      SELECT employeeId, name, password
+      FROM employees
+      WHERE employeeid = ?
+   `).get(employeeId);
+
+   if (!employee || employee.password !== password) {
+      return response.status(401).json({ error: 'employee id or password is invalid' })
+   }
+
+   return response.json({
+      employee: {
+         employeeId: employee.id,
+         name: employee.name
+      },
+   });
+})
+
+app.get('/api/employees', (_request, response) => {
+   try {
+      const employeeList = db.prepare('SELECT * FROM employees').all()
+      response.json(employeeList)
+   } catch (error) {
+      console.error(error)
+      return response.status(400).json({ error: 'emloyeelist is anavailable' })
+   }
+})
+
+app.get('/api/jobs', (_request, response) => {
+   try {
+      const jobList = db.prepare('SELECT * FROM jobs').all()
+      return response.json(jobList)
+   } catch (error) {
+      console.error(error)
+      return response.status(400).json({ error: 'error while fetching jobs' })
+   }
+})
+
+app.get('/api/jobs/:employeeid', (request, response) => {
+   const employeeId = Number(request.params.employeeid)
+
+   if (!Number.isInteger(employeeId) || employeeId < 1) {
+      return response.status(400).json({ error: 'Invalid employee ID' })
+   }
+   const jobs = db.prepare(`
+    SELECT j.id, j.address
+    FROM jobs AS j
+    JOIN job_employees AS je ON je.job_id = j.id
+    WHERE je.employee_id = ?
+    ORDER BY j.id
+  `).all(employeeId)
+
+   response.json(jobs)
+})
+
+app.get('/api/jobs/:jobid/checklist', (request, response) => {
+   const jobId = Number(request.params.jobid);
+
+   if (!Number.isInteger(jobId) || jobId < 1) {
+      return response.status(400).json({ error: 'id is invalid' })
+   };
+
+   try {
+      const job = db.prepare(
+         'SELECT jobId FROM jobs WHERE jobId = ?'
+      ).get(jobId)
+
+      if (!job) {
+         return response.status(404).json({ error: 'Job not found' })
+      }
+
+      const tasks = db.prepare(`
+      SELECT
+        c.checklistId,
+        c.task,
+        jc.completed
+      FROM job_checklist AS jc
+      JOIN checklist AS c ON c.checklistId = jc.checklistId
+      WHERE jc.jobId = ?
+      ORDER BY c.checklistId
+    `).all(jobId)
+
+      response.json(tasks)
+   } catch (error) {
+      console.error(error)
+      response.status(500).json({ error: 'Error while fetching job checklist' })
+   }
+});
