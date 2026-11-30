@@ -3,6 +3,7 @@ import { Route, Routes } from 'react-router'
 import LoginPage from './pages/loginPage'
 import JobsPage from './pages/jobsPage'
 import ChecklistPage from './pages/checklistPage'
+import JobManagmentPage from './pages/jobManagmentPage'
 
 function App() {
    return (
@@ -13,7 +14,8 @@ function App() {
          <Routes>
             <Route path="/" element={<LoginPage /> } />
             <Route path="/jobs" element={<JobsPage />} />
-            <Route path="/checklist/:id" element={<ChecklistPage />} />
+            <Route path="/job/managment/:id" element={<JobManagmentPage />} />
+            <Route path="/job/checklist/:id" element={<ChecklistPage />} />
          </Routes>
       </>
    )

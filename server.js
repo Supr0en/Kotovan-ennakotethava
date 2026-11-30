@@ -40,6 +40,27 @@ app.get('/api/employees', (_request, response) => {
    }
 })
 
+app.get('/api/employees/ByJobId/:id', (request, response) => {
+   const jobId = Number(request.params.id)
+
+   if (!Number.isInteger(jobId) || jobId < 1) {
+      return response.status(400).json({ error: 'Invalid job ID'})
+   }
+   try {
+      const employeeList = db.prepare(`
+         SELECT e.employeeId, e.name
+         FROM job_employees AS je
+         join employees AS e ON e.employeeId = je.employeeId
+         WHERE je.jobId = ?
+      `).all(jobId)
+      response.json(employeeList)
+   } catch (error) {
+      console.error(error)
+      return response.status(500).json({ error: 'could not fetch job employees' })
+   }
+})
+
+
 app.get('/api/jobs', (_request, response) => {
    try {
       const jobList = db.prepare('SELECT * FROM jobs').all()
@@ -49,6 +70,22 @@ app.get('/api/jobs', (_request, response) => {
       return response.status(400).json({ error: 'error while fetching jobs' })
    }
 })
+
+app.get('/api/job/:id', (request, response) => {
+   const jobId = Number(request.params.id)
+
+   if (!Number.isInteger(jobId) || jobId < 1) {
+      return response.status(400).json({ error: 'Invalid job id'})
+   }
+   try {
+      const jobDetails = db.prepare(`SELECT address, date FROM jobs WHERE jobs.jobId = ?`).get(jobId)
+      response.json(jobDetails)
+   } catch (error) {
+      console.error(error)
+      return response.status(400).json({ error: 'error while fetching jobs' })
+   }
+})
+
 
 app.get('/api/jobs/:employeeid', (request, response) => {
    const employeeId = Number(request.params.employeeid)

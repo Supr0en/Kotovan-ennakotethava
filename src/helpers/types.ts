@@ -8,3 +8,7 @@ export type job_checklistProps = {
    task: string,
    completed: number
 }
+export type job_employeesListProps = {
+   employeeId: number,
+   name: string
+}

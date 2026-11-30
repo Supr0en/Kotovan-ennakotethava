@@ -29,12 +29,28 @@ export const fetchJobs = async () => {
       if (!response.ok) {
          throw new Error(`Request failed: ${response.status}`)
       }
-      return await response.json()
+      return response.json()
    } catch (error) {
       console.log('Error while fetching jobs', error)
       return undefined
    }
 }
+
+export const fetchJobById = async (jobId: number) => {
+   try {
+      const response = await fetch(`/api/job/${jobId}`, {
+         method: 'GET',
+      })
+      if (!response.ok) {
+         throw new Error(`Request failed: ${response.status}`)
+      }
+      return response.json()
+   } catch (error) {
+      console.log('Error while fetching jobs', error)
+      return undefined
+   }
+}
+
 export const fetchChecklistWithId = async (jobId: number) => {
    try {
       const response = await fetch(`/api/jobs/${jobId}/checklist`, { method: 'GET' })
@@ -44,6 +60,19 @@ export const fetchChecklistWithId = async (jobId: number) => {
       return response.json()
    } catch (error) {
       console.log('Error while fetching checklist with id', error)
+      return undefined
+   }
+}
+
+export const fetchEmployeesInJob = async (jobId: number) => {
+   try {
+      const response = await fetch(`/api/employees/ByJobId/${jobId}`, { method: 'GET' })
+      if (!response.ok) {
+         throw new Error(`Request failed: ${response.status}`)
+      }
+      return response.json()
+   } catch (error) {
+      console.log('Error while fetching employees in a job', error)
       return undefined
    }
 }
