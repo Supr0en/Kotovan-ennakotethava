@@ -23,11 +23,9 @@ app.post('/api/login', (request, response) => {
    }
 
    return response.json({
-      employee: {
-         employeeId: employee.id,
-         name: employee.name,
-         role: employee.role
-      },
+      employeeId: employee.employeeId,
+      name: employee.name,
+      role: employee.role
    });
 })
 
@@ -45,7 +43,7 @@ app.get('/api/employees/ByJobId/:id', (request, response) => {
    const jobId = Number(request.params.id)
 
    if (!Number.isInteger(jobId) || jobId < 1) {
-      return response.status(400).json({ error: 'Invalid job ID'})
+      return response.status(400).json({ error: 'Invalid job ID' })
    }
    try {
       const employeeList = db.prepare(`
@@ -65,8 +63,8 @@ app.delete('/api/job-employees/ByJobId/:jobId/remove/:id', (request, response) =
    const jobId = Number(request.params.jobId)
    const employeeId = Number(request.params.id)
 
-   if (!Number.isInteger(jobId) || jobId < 1 || !Number.isInteger(employeeId) || employeeId < 1 ) {
-      return response.status(400).json({ error: 'Invalid job ID'})
+   if (!Number.isInteger(jobId) || jobId < 1 || !Number.isInteger(employeeId) || employeeId < 1) {
+      return response.status(400).json({ error: 'Invalid job ID' })
    }
    try {
       const result = db.prepare(`
@@ -84,10 +82,36 @@ app.post('/api/job-employees/ByJobId/:jobId/add/:id', (request, response) => {
    const jobId = Number(request.params.jobId)
    const employeeId = Number(request.params.id)
 
-   if (!Number.isInteger(jobId) || jobId < 1 || !Number.isInteger(employeeId) || employeeId < 1 ) {
-      return response.status(400).json({ error: 'Invalid job ID'})
+   if (!Number.isInteger(jobId) || jobId < 1 || !Number.isInteger(employeeId) || employeeId < 1) {
+      return response.status(400).json({ error: 'Invalid job ID' })
    }
    try {
+      const job = db.prepare(`
+      SELECT jobId, date
+      FROM jobs
+      WHERE jobId = ?
+      `).get(jobId)
+
+      if (!job) {
+         return response.status(404).json({ error: 'Job not found' })
+      }
+
+      const conflict = db.prepare(`
+      SELECT j.jobId, j.address
+      FROM job_employees AS je
+      JOIN jobs AS j ON j.jobId = je.jobId
+      WHERE je.employeeId = ?
+        AND j.date = ?
+        AND j.jobId != ?
+      LIMIT 1
+      `).get(employeeId, job.date, jobId)
+
+      if (conflict) {
+         return response.status(409).json({
+            error: 'Employee is already assigned to another job on that date',
+            conflictingJob: conflict,
+         })
+      }
       const employeeList = db.prepare(`
          INSERT OR IGNORE INTO job_employees (jobId, employeeId) VALUES (?, ?)
       `).run(jobId, employeeId)
@@ -114,7 +138,7 @@ app.get('/api/job/:id', (request, response) => {
    const jobId = Number(request.params.id)
 
    if (!Number.isInteger(jobId) || jobId < 1) {
-      return response.status(400).json({ error: 'Invalid job id'})
+      return response.status(400).json({ error: 'Invalid job id' })
    }
    try {
       const jobDetails = db.prepare(`SELECT address, date FROM jobs WHERE jobs.jobId = ?`).get(jobId)
@@ -133,11 +157,11 @@ app.get('/api/jobs/:employeeid', (request, response) => {
       return response.status(400).json({ error: 'Invalid employee ID' })
    }
    const jobs = db.prepare(`
-    SELECT j.id, j.address
+    SELECT *
     FROM jobs AS j
-    JOIN job_employees AS je ON je.job_id = j.id
-    WHERE je.employee_id = ?
-    ORDER BY j.id
+    JOIN job_employees AS je ON je.jobId = j.jobId
+    WHERE je.employeeId = ?
+    ORDER BY j.jobId
   `).all(employeeId)
 
    response.json(jobs)

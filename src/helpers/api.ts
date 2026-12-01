@@ -11,6 +11,8 @@ export const onSubmitEvent = async (id: number | undefined, password: string | u
       })
       const data = await response.json()
       console.log('Login response:', response.status, data)
+      localStorage.setItem("minidemoRole", data.role)
+      localStorage.setItem("minidemoEmployeeId", data.employeeId)
       if (!response.ok) {
          console.log(data.error)
          return
@@ -24,6 +26,20 @@ export const onSubmitEvent = async (id: number | undefined, password: string | u
 export const fetchJobs = async () => {
    try {
       const response = await fetch('/api/jobs', {
+         method: 'GET',
+      })
+      if (!response.ok) {
+         throw new Error(`Request failed: ${response.status}`)
+      }
+      return response.json()
+   } catch (error) {
+      console.log('Error while fetching jobs', error)
+      return undefined
+   }
+}
+export const fetchJobsById = async (employeeId: number) => {
+   try {
+      const response = await fetch(`/api/jobs/${employeeId}`, {
          method: 'GET',
       })
       if (!response.ok) {
@@ -109,7 +125,7 @@ export const addEmployeeToJob = async (jobId: number, employeeId: number) => {
       }
       return response.json()
    } catch (error) {
-      console.log('Error while removing employee from job', error)
+      console.log('Error while adding employee to job', error)
       return undefined
    }
 }

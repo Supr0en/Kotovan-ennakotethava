@@ -63,7 +63,8 @@ if (employeeCount === 0) {
   INSERT INTO jobs (jobId, address, date) VALUES
     (1, '10 Oak Street', '2026-11-29'),
     (2, '25 Pine Avenue', '2026-12-12'),
-    (3, '8 Cedar Road', '2026-12-23');
+    (3, '8 Cedar Road', '2026-12-23'),
+    (4, '7 Winter Road', '2026-11-29');
 
   INSERT INTO checklist (checklistid, task) VALUES
     (1, 'Clean kitchen'),

@@ -69,7 +69,9 @@ export default function JobManagmentPage() {
                   <tr>
                      <th>Employee's name</th>
                      <th>Role</th>
-                     <th>Actions</th>
+                     { localStorage.getItem("minidemoRole") == "manager" ?
+                        <th>Actions</th> : <></>
+                     }
                   </tr>
                </thead>
                <tbody>
@@ -77,20 +79,23 @@ export default function JobManagmentPage() {
                      <tr key={employee.employeeId}>
                         <td>{employee.name}</td>
                         <td>{employee.role}</td>
-                        <td><button onClick={() => handleRemoveEmployee(employee.employeeId, employee.name)}>Remove</button></td>
+                        {localStorage.getItem("minidemoRole") == "manager" ? <td><button onClick={() => handleRemoveEmployee(employee.employeeId, employee.name)}>Remove</button></td> : <></>}
                      </tr>
                   ))}
-                  <tr>
-                     <td>
-                        <select onChange={event => setSelectedEmployeeId(Number(event.target.value))} >
-                           {availableEmployees.map(employee => (
-                              <option key={employee.employeeId} value={Number(employee.employeeId)}>{employee.name}</option>
-                           ))}
-                        </select>
-                     </td>
-                     <td></td>
-                     <td><button onClick={() => handleAddEmployee()}>Add</button></td>
-                  </tr>
+                  {localStorage.getItem("minidemoRole") == "manager" ?
+
+                     <tr>
+                        <td>
+                           <select onChange={event => setSelectedEmployeeId(Number(event.target.value))} >
+                              {availableEmployees.map(employee => (
+                                 <option key={employee.employeeId} value={Number(employee.employeeId)}>{employee.name}</option>
+                              ))}
+                           </select>
+                        </td>
+                        <td></td>
+                        <td><button onClick={() => handleAddEmployee()}>Add</button></td>
+                     </tr> : <></>
+                  }
                </tbody>
             </table>
             <Link to={`/job/checklist/${id}`}><h3>Work checklist</h3></Link>

@@ -35,8 +35,10 @@ export default function ChecklistPage() {
                         <td>{task.task}</td>
                         <td>{task.completed ? 'Done' : 'Not done'}</td>
                         <td>
-                           <input type="button" value="submit" onClick={() => setInSubmittableList([...submittableList, task.checklistId])} />
-                           { localStorage.getItem("minidemoRole") == "manager" ? <input type="button" value="approv" /> : <p></p>}
+                           { localStorage.getItem("minidemoRole") == "manager" ? 
+                              <input type="button" value="approv" /> : 
+                              <input type="button" value="submit" onClick={() => setInSubmittableList([...submittableList, task.checklistId])} />
+                           }
                         </td>
                      </tr>
                   )
