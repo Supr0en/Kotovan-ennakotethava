@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react"
 import type { job_checklistProps } from "../helpers/types"
 import { fetchChecklistWithId } from "../helpers/api"
-import { useParams } from "react-router"
+import { Link, useParams } from "react-router"
 
 export default function ChecklistPage() {
    const { id } = useParams<{ id: string }>();
    const [checklist, setChecklist] = useState<job_checklistProps[]>([])
+   const [submittableList, setInSubmittableList] = useState<number[]>([]);
 
    useEffect(() => {
       const loadChecklist = async () => {
@@ -16,15 +17,33 @@ export default function ChecklistPage() {
    }, [])
    return (
       <>
-         <h2>Checklist</h2>
-         <div id="checklist-board">
-            {checklist.map(task => (
-               <div className="task-row">
-                  <input type="checkbox" checked={Boolean(task.completed)}/>
-                  <p>Area: {task.task} Status: {task.completed ? 'Done' : 'Not done'}</p>
-               </div>
-            ))}
+         <div>
+            <Link to="/">Log-out</Link>
          </div>
+         <h2>Word Checklist</h2>
+
+         <table>
+            <thead>
+               <th>Area</th>
+               <th>Status</th>
+               <th>Actions</th>
+            </thead>
+            <tbody>
+               {checklist.map(task => {
+                  return (
+                     <tr>
+                        <td>{task.task}</td>
+                        <td>{task.completed ? 'Done' : 'Not done'}</td>
+                        <td>
+                           <input type="button" value="submit" onClick={() => setInSubmittableList([...submittableList, task.checklistId])} />
+                           { localStorage.getItem("minidemoRole") == "manager" ? <input type="button" value="approv" /> : <p></p>}
+                        </td>
+                     </tr>
+                  )
+               })}
+            </tbody>
+         </table>
+
       </>
    )
 }

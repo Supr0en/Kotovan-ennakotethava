@@ -9,7 +9,7 @@ function App() {
    return (
       <>
          <div>
-            <h1>Clean shifter</h1>
+            <h1>Clean shifter app</h1>
          </div>
          <Routes>
             <Route path="/" element={<LoginPage /> } />

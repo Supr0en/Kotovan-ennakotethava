@@ -13,7 +13,7 @@ app.post('/api/login', (request, response) => {
    const password = request.body?.password;
 
    const employee = db.prepare(`
-      SELECT employeeId, name, password
+      SELECT employeeId, name, password, role
       FROM employees
       WHERE employeeid = ?
    `).get(employeeId);
@@ -25,14 +25,15 @@ app.post('/api/login', (request, response) => {
    return response.json({
       employee: {
          employeeId: employee.id,
-         name: employee.name
+         name: employee.name,
+         role: employee.role
       },
    });
 })
 
 app.get('/api/employees', (_request, response) => {
    try {
-      const employeeList = db.prepare('SELECT * FROM employees').all()
+      const employeeList = db.prepare('SELECT employeeId, name, weeklyHours, role FROM employees').all()
       response.json(employeeList)
    } catch (error) {
       console.error(error)
@@ -48,7 +49,7 @@ app.get('/api/employees/ByJobId/:id', (request, response) => {
    }
    try {
       const employeeList = db.prepare(`
-         SELECT e.employeeId, e.name
+         SELECT e.employeeId, e.name, e.role
          FROM job_employees AS je
          join employees AS e ON e.employeeId = je.employeeId
          WHERE je.jobId = ?
@@ -59,6 +60,44 @@ app.get('/api/employees/ByJobId/:id', (request, response) => {
       return response.status(500).json({ error: 'could not fetch job employees' })
    }
 })
+
+app.delete('/api/job-employees/ByJobId/:jobId/remove/:id', (request, response) => {
+   const jobId = Number(request.params.jobId)
+   const employeeId = Number(request.params.id)
+
+   if (!Number.isInteger(jobId) || jobId < 1 || !Number.isInteger(employeeId) || employeeId < 1 ) {
+      return response.status(400).json({ error: 'Invalid job ID'})
+   }
+   try {
+      const result = db.prepare(`
+         DELETE FROM job_employees
+         WHERE jobId = ? AND employeeId = ?
+      `).run(jobId, employeeId)
+      response.json(result)
+   } catch (error) {
+      console.error(error)
+      return response.status(500).json({ error: 'could not fetch job employees' })
+   }
+})
+
+app.post('/api/job-employees/ByJobId/:jobId/add/:id', (request, response) => {
+   const jobId = Number(request.params.jobId)
+   const employeeId = Number(request.params.id)
+
+   if (!Number.isInteger(jobId) || jobId < 1 || !Number.isInteger(employeeId) || employeeId < 1 ) {
+      return response.status(400).json({ error: 'Invalid job ID'})
+   }
+   try {
+      const employeeList = db.prepare(`
+         INSERT OR IGNORE INTO job_employees (jobId, employeeId) VALUES (?, ?)
+      `).run(jobId, employeeId)
+      response.json(employeeList)
+   } catch (error) {
+      console.error(error)
+      return response.status(500).json({ error: 'could not fetch job employees' })
+   }
+})
+
 
 
 app.get('/api/jobs', (_request, response) => {

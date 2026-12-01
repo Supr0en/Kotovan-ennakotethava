@@ -10,5 +10,12 @@ export type job_checklistProps = {
 }
 export type job_employeesListProps = {
    employeeId: number,
-   name: string
+   name: string,
+   role: string,
+}
+export type employeeProps = {
+   employeeId: number,
+   name: string,
+   weeklyHours: number,
+   role: string,
 }

@@ -15,7 +15,7 @@ export const onSubmitEvent = async (id: number | undefined, password: string | u
          console.log(data.error)
          return
       }
-      return response.status
+      return data
    } catch (error) {
       console.error('login request failed: ', error);
    }
@@ -73,6 +73,43 @@ export const fetchEmployeesInJob = async (jobId: number) => {
       return response.json()
    } catch (error) {
       console.log('Error while fetching employees in a job', error)
+      return undefined
+   }
+}
+
+export const fetchEmployees = async () => {
+   try {
+      const response = await fetch(`/api/employees`, { method: 'GET' })
+      if (!response.ok) {
+         throw new Error(`removing failed: ${response.status}`)
+      }
+      return response.json()
+   } catch (error) {
+      console.log('Error while removing employee from job', error)
+      return undefined
+   }
+}
+export const removeEmployeeFromJob = async (jobId: number, employeeId: number) => {
+   try {
+      const response = await fetch(`/api/job-employees/ByJobId/${jobId}/remove/${employeeId}`, { method: 'DELETE' })
+      if (!response.ok) {
+         throw new Error(`removing failed: ${response.status}`)
+      }
+      return response.json()
+   } catch (error) {
+      console.log('Error while removing employee from job', error)
+      return undefined
+   }
+}
+export const addEmployeeToJob = async (jobId: number, employeeId: number) => {
+   try {
+      const response = await fetch(`/api/job-employees/ByJobId/${jobId}/add/${employeeId}`, { method: 'POST' })
+      if (!response.ok) {
+         throw new Error(`removing failed: ${response.status}`)
+      }
+      return response.json()
+   } catch (error) {
+      console.log('Error while removing employee from job', error)
       return undefined
    }
 }

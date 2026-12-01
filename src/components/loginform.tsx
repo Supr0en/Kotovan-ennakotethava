@@ -12,6 +12,7 @@ export default function LoginForm() {
       event.preventDefault()
       const result = await onSubmitEvent(Number(employeeId), password);
       if (result) {
+         localStorage.setItem("minidemoRole", result.employee.role)
          navigate('/jobs')
       }
    }

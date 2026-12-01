@@ -15,6 +15,9 @@ export default function JobsPage() {
    }, [])
    return (
       <>
+         <div>
+            <Link to="/">Log-out</Link>
+         </div>
          <h2>Job board</h2>
          <div className="job-board">
             {jobs.map(job => (

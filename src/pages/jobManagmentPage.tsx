@@ -1,12 +1,38 @@
 import { useEffect, useState } from "react"
-import type { job_employeesListProps, jobProps } from "../helpers/types";
-import { fetchEmployeesInJob, fetchJobById } from "../helpers/api";
-import { useParams } from "react-router";
+import type { employeeProps, job_employeesListProps, jobProps } from "../helpers/types";
+import { addEmployeeToJob, fetchEmployees, fetchEmployeesInJob, fetchJobById, removeEmployeeFromJob } from "../helpers/api";
+import { useParams, Link } from "react-router";
 
 export default function JobManagmentPage() {
    const { id } = useParams<{ id: string }>();
    const [employees, setEmployees] = useState<job_employeesListProps[]>([]);
    const [jobDetails, setJobDetails] = useState<jobProps>();
+   const [availableEmployees, setAvailableEmployees] = useState<employeeProps[]>([])
+   const [selectedEmployeeId, setSelectedEmployeeId] = useState<number>(0)
+
+   const handleAddEmployee = async () => {
+      try {
+         addEmployeeToJob(Number(id), selectedEmployeeId)
+         const updatedEmployees = await fetchEmployeesInJob(Number(id))
+         setEmployees(updatedEmployees ?? employees)
+      } catch (error) {
+         console.log(error)
+      }
+   }
+   const handleRemoveEmployee = async (employeeId: number, employeeName: string) => {
+      const text = `You are going to remove ${employeeName} from this job!`
+      try {
+         if (confirm(text) == true) {
+            removeEmployeeFromJob(Number(id), employeeId)
+            const updatedEmployees = await fetchEmployeesInJob(Number(id))
+            setEmployees(updatedEmployees ?? employees)
+         } else {
+            return
+         }
+      } catch (error) {
+         console.log(error)
+      }
+   }
    useEffect(() => {
       const loadJobDetails = async () => {
          const details = await fetchJobById(Number(id))
@@ -18,12 +44,20 @@ export default function JobManagmentPage() {
          setEmployees(data ?? [])
       }
       void loadEmployees()
-
+      const loadAvailableEmployees = async () => {
+         const availableEmployees = await fetchEmployees()
+         setAvailableEmployees(availableEmployees)
+      }
+      void loadAvailableEmployees()
    }, [])
 
    return (
       <>
+         <div>
+            <Link to="/">Log-out</Link>
+         </div>
          <h2>Job Managment</h2>
+
          <div className="information-header">
             <h3>Location: {jobDetails?.address}</h3>
             <h3>Date: {jobDetails?.date}</h3>
@@ -31,20 +65,35 @@ export default function JobManagmentPage() {
          <div>
             <h3>Employee list at job</h3>
             <table>
-               <tr>
-                  <thead>Employee name</thead>
-               </tr>
-               {employees.map(employee => (
-                  <tr key={employee.employeeId}>
-                     <td>{employee.name}</td>
-                     <td><button>Remove</button></td>
+               <thead>
+                  <tr>
+                     <th>Employee's name</th>
+                     <th>Role</th>
+                     <th>Actions</th>
                   </tr>
-               ))}
-               <tr>
-                  <td>Add a shift</td>
-                  <td><button>Add</button></td>
-               </tr>
+               </thead>
+               <tbody>
+                  {employees.map(employee => (
+                     <tr key={employee.employeeId}>
+                        <td>{employee.name}</td>
+                        <td>{employee.role}</td>
+                        <td><button onClick={() => handleRemoveEmployee(employee.employeeId, employee.name)}>Remove</button></td>
+                     </tr>
+                  ))}
+                  <tr>
+                     <td>
+                        <select onChange={event => setSelectedEmployeeId(Number(event.target.value))} >
+                           {availableEmployees.map(employee => (
+                              <option key={employee.employeeId} value={Number(employee.employeeId)}>{employee.name}</option>
+                           ))}
+                        </select>
+                     </td>
+                     <td></td>
+                     <td><button onClick={() => handleAddEmployee()}>Add</button></td>
+                  </tr>
+               </tbody>
             </table>
+            <Link to={`/job/checklist/${id}`}><h3>Work checklist</h3></Link>
          </div>
 
       </>
