@@ -61,3 +61,13 @@ td, th {
 tr:nth-child(even) {
   background-color: #dddddd;
 }
+
+.completed{
+   background-color: green;
+   border-radius: 5px;
+   box-shadow: none;
+}
+.pending{
+   background-color: orange;
+   border-radius: 5px;
+}

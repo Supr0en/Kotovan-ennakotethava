@@ -200,3 +200,53 @@ app.get('/api/jobs/:jobid/checklist', (request, response) => {
       response.status(500).json({ error: 'Error while fetching job checklist' })
    }
 });
+
+app.post('/api/job_checklist/:jobid/approve/:checklistid', (request, response) => {
+   const jobId = Number(request.params.jobid)
+   const checklistId = Number(request.params.checklistid)
+
+   if (!Number.isInteger(jobId) || jobId < 1 || !Number.isInteger(checklistId) || checklistId < 1) {
+      return response.status(404).json({ error: "Invalid jobId or checklistId for aproving checklist" })
+   }
+   try {
+      const result = db.prepare(`
+            UPDATE job_checklist
+            SET completed = 'approved'
+            WHERE jobId = ? AND checklistId = ? AND completed = 'pending'`
+      ).run(jobId, checklistId)
+
+      if (result.changes === 0) {
+         return response.status(409).json({
+            error: 'Task not found or it is not marked not done'
+         })
+      }
+      return response.status(200).json({ message: "Task succesfully approved" })
+   } catch (error) {
+      return response.status(500).json({ error: "Something went wrong while aproving" })
+   }
+});
+
+app.post('/api/job_checklist/:jobid/submit/:checklistid', (request, response) => {
+   const jobId = Number(request.params.jobid)
+   const checklistId = Number(request.params.checklistid)
+
+   if (!Number.isInteger(jobId) || jobId < 1 || !Number.isInteger(checklistId) || checklistId < 1) {
+      return response.status(404).json({ error: "Invalid jobId or checklistId for submiting checklist" })
+   }
+   try {
+      const result = db.prepare(`
+            UPDATE job_checklist
+            SET completed = 'pending'
+            WHERE jobId = ? AND checklistId = ? AND completed = 'not done'`
+      ).run(jobId, checklistId)
+
+      if (result.changes === 0) {
+         return response.status(409).json({
+            error: 'Task not found or it is not marked not done'
+         })
+      }
+      return response.json({ message: "Task succesfully moved to pending" })
+   } catch (error) {
+      return response.status(500).json({ error: "Something went wrong while submiting" })
+   }
+});

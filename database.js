@@ -34,7 +34,7 @@ db.exec(`
   CREATE TABLE IF NOT EXISTS job_checklist (
     jobId INTEGER NOT NULL,
     checklistId INTEGER NOT NULL,
-    completed INTEGER NOT NULL DEFAULT 0 CHECK (completed IN (0, 1)),
+    completed VARCHAR(10) NOT NULL DEFAULT 'not done' CHECK (completed IN ('not done', 'pending', 'approved')),
     PRIMARY KEY (jobId, checklistId),
     FOREIGN KEY (jobId) REFERENCES jobs(jobId) ON DELETE CASCADE,
     FOREIGN KEY (checklistId) REFERENCES checklist(checklistId) ON DELETE CASCADE
@@ -78,9 +78,9 @@ if (employeeCount === 0) {
     (9, 'Check all rooms');
 
   INSERT INTO job_checklist (jobId, checklistId, completed) VALUES
-    (1, 1, 0), (1, 2, 0), (1, 3, 0),
-    (2, 4, 0), (2, 5, 0), (2, 6, 0),
-    (3, 7, 0), (3, 8, 0), (3, 9, 0);
+    (1, 1, 'approved'), (1, 2, 'pending'), (1, 3, 'not done'),
+    (2, 4, 'not done'), (2, 5, 'not done'), (2, 6, 'not done'),
+    (3, 7, 'not done'), (3, 8, 'not done'), (3, 9, 'not done');
 
   INSERT INTO job_employees (jobId, employeeId) VALUES
     (1, 2), (1, 3),

@@ -6,7 +6,7 @@ export type jobProps = {
 export type job_checklistProps = {
    checklistId: number,
    task: string,
-   completed: number
+   completed: string
 }
 export type job_employeesListProps = {
    employeeId: number,

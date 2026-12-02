@@ -129,3 +129,30 @@ export const addEmployeeToJob = async (jobId: number, employeeId: number) => {
       return undefined
    }
 }
+
+export const approveTask = async (jobId: number, checklistId: number) => {
+   try {
+      const response = await fetch(`/api/job_checklist/${jobId}/approve/${checklistId}`, { method: 'POST' })
+      if (!response.ok) {
+         throw new Error(`error while aproving Task with id ${checklistId}`)
+      }
+      const message = await response.json()
+      return message
+   } catch (error) {
+      console.log('Error while aproving task', error)
+      return "something when't wrong"
+   }
+}
+export const submitTask = async (jobId: number, checklistId: number) => {
+   try {
+      const response = await fetch(`/api/job_checklist/${jobId}/submit/${checklistId}`, { method: 'POST' })
+      if (!response.ok) {
+         throw new Error(`error while submiting task to be revieved with id ${checklistId}`)
+      }
+      const message = await response.json()
+      return message
+   } catch (error) {
+      console.log('Error while submiting task', error)
+      return "something when't wrong"
+   }
+}

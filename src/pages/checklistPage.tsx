@@ -1,12 +1,21 @@
 import { useEffect, useState } from "react"
 import type { job_checklistProps } from "../helpers/types"
-import { fetchChecklistWithId } from "../helpers/api"
+import { approveTask, fetchChecklistWithId, submitTask } from "../helpers/api"
 import { Link, useParams } from "react-router"
 
 export default function ChecklistPage() {
    const { id } = useParams<{ id: string }>();
    const [checklist, setChecklist] = useState<job_checklistProps[]>([])
    const [submittableList, setInSubmittableList] = useState<number[]>([]);
+
+   const handleSubmit = async ( jobId: number, checklistId: number) => {
+      const { message } = await submitTask(jobId, checklistId)
+      alert(message)
+   }
+   const handleApprov = async ( jobId: number, checklistId: number) => {
+      const { message } = await approveTask(jobId, checklistId)
+      alert(message)
+   }
 
    useEffect(() => {
       const loadChecklist = async () => {
@@ -33,11 +42,11 @@ export default function ChecklistPage() {
                   return (
                      <tr>
                         <td>{task.task}</td>
-                        <td>{task.completed ? 'Done' : 'Not done'}</td>
+                        <td>{task.completed}</td>
                         <td>
-                           { localStorage.getItem("minidemoRole") == "manager" ? 
-                              <input type="button" value="approv" /> : 
-                              <input type="button" value="submit" onClick={() => setInSubmittableList([...submittableList, task.checklistId])} />
+                           {localStorage.getItem("minidemoRole") == "manager" ?
+                              <input onClick={() => handleApprov(Number(id), Number(task.checklistId))} type="button" value="Approv" className={task.completed === "pending" ? "pending" : task.completed === "approved" ? "completed" : "" } /> :
+                              <input onClick={() => handleSubmit(Number(id), Number(task.checklistId))} type="button" value="Submit" className={task.completed === "pending" ? "pending" : task.completed === "approved" ? "completed" : "" } onClick={() => setInSubmittableList([...submittableList, task.checklistId])} />
                            }
                         </td>
                      </tr>
