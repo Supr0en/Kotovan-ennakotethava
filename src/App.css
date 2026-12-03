@@ -1,8 +1,45 @@
+#root {
+   display: flex;
+   flex-direction: column;
+   align-items: center;
+   justify-content: center;
+}
+
 form {
+   border: black solid 1px;
+   padding: 10px;
    display: flex;
    flex-direction: column;
    gap: 12px;
-   max-width: 320px;
+   min-width: 360px;
+   min-height: 400px;
+   h3 {
+      text-align: center;
+   }
+   input {
+      padding: 10px;
+   }
+   button {
+      max-width: 60%;
+      padding: 10px;
+      margin-left: 20%;
+      margin-right: 20%;
+   }
+   .error-paragraph {
+      color: red;
+   }
+}
+
+.nav-bar {
+   display: flex;
+   flex-direction: row;
+   gap: 10px;
+   .nav-link {
+      border: black solid 1px;
+      padding: 6px;
+      border-radius: 0.5rem;
+      text-decoration: none;
+   }
 }
 
 .job-board {
@@ -10,7 +47,13 @@ form {
    flex-direction: column;
    align-items: center;
 }
-
+.job-link {
+   text-decoration: none;
+   color: black;
+}
+.checklist-link {
+   text-decoration: none;
+}
 .job-card {
    display: flex;
    gap: 10px;
@@ -26,6 +69,11 @@ form {
    p.date {
       font-size: 14px;
    }
+}
+.information-header {
+    display: flex;
+    flex-direction: row;
+    gap: 1rem;
 }
 .checklist-board {
    display: flex;
@@ -49,7 +97,7 @@ form {
 table {
   font-family: arial, sans-serif;
   border-collapse: collapse;
-  width: 100%;
+  width: 800px;
 }
 
 td, th {

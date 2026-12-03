@@ -6,15 +6,22 @@ import { Link, useParams } from "react-router"
 export default function ChecklistPage() {
    const { id } = useParams<{ id: string }>();
    const [checklist, setChecklist] = useState<job_checklistProps[]>([])
-   const [submittableList, setInSubmittableList] = useState<number[]>([]);
 
-   const handleSubmit = async ( jobId: number, checklistId: number) => {
+   const handleSubmit = async (jobId: number, checklistId: number) => {
       const { message } = await submitTask(jobId, checklistId)
-      alert(message)
+      if (message == undefined) {
+         alert("Cannot submit task thats pending or completed")
+      } else {
+         alert(message)
+      }
    }
-   const handleApprov = async ( jobId: number, checklistId: number) => {
+   const handleApprov = async (jobId: number, checklistId: number) => {
       const { message } = await approveTask(jobId, checklistId)
-      alert(message)
+      if (message == undefined) {
+         alert("Cannot approve task thats not pending")
+      } else {
+         alert(message)
+      }
    }
 
    useEffect(() => {
@@ -26,10 +33,11 @@ export default function ChecklistPage() {
    }, [])
    return (
       <>
-         <div>
-            <Link to="/">Log-out</Link>
+         <div className="nav-bar">
+            <Link to="/" className="nav-link">Log-out</Link>
+            <Link to={`/job/managment/${id}`} className="nav-link">Previous page</Link>
          </div>
-         <h2>Word Checklist</h2>
+         <h2>Work Checklist</h2>
 
          <table>
             <thead>
@@ -45,8 +53,8 @@ export default function ChecklistPage() {
                         <td>{task.completed}</td>
                         <td>
                            {localStorage.getItem("minidemoRole") == "manager" ?
-                              <input onClick={() => handleApprov(Number(id), Number(task.checklistId))} type="button" value="Approv" className={task.completed === "pending" ? "pending" : task.completed === "approved" ? "completed" : "" } /> :
-                              <input onClick={() => handleSubmit(Number(id), Number(task.checklistId))} type="button" value="Submit" className={task.completed === "pending" ? "pending" : task.completed === "approved" ? "completed" : "" } onClick={() => setInSubmittableList([...submittableList, task.checklistId])} />
+                              <input onClick={() => handleApprov(Number(id), Number(task.checklistId))} type="button" value="Approv" className={task.completed === "pending" ? "pending" : task.completed === "approved" ? "completed" : ""} /> :
+                              <input onClick={() => handleSubmit(Number(id), Number(task.checklistId))} type="button" value="Submit" className={task.completed === "pending" ? "pending" : task.completed === "approved" ? "completed" : ""} />
                            }
                         </td>
                      </tr>
@@ -54,7 +62,6 @@ export default function ChecklistPage() {
                })}
             </tbody>
          </table>
-
       </>
    )
 }

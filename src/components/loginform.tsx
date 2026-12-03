@@ -7,13 +7,20 @@ export default function LoginForm() {
    const navigate = useNavigate()
    const [employeeId, setEmployeeId] = useState<string | undefined>();
    const [password, setPassword] = useState<string | undefined>();
-
+   const [errorMessage, setErrorMessage] = useState<string | undefined>();
    const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
       event.preventDefault()
-      const result = await onSubmitEvent(Number(employeeId), password);
-      if (result) {
-         //localStorage.setItem("minidemoObject", JSON.stringify(result))
-         navigate('/jobs')
+      if (employeeId == undefined || password == undefined) {
+         setErrorMessage("EmployeeId or password is missing!")
+      }
+      try {
+         const result = await onSubmitEvent(Number(employeeId), password);
+         if (result) {
+            navigate('/jobs')
+         }
+         result.json()
+      } catch (error) {
+         setErrorMessage("EmployeeId or password is incorrect!")
       }
    }
    return (
@@ -25,6 +32,7 @@ export default function LoginForm() {
             <label htmlFor='password-field'>Password</label>
             <input id="password-field" type="text" placeholder="p@ssw0rd" value={password} onChange={event => setPassword(event.target.value)} />
             <button type='submit'>Login</button>
+            <p className="error-paragraph">{errorMessage}</p>
          </form>
       </div>
    )

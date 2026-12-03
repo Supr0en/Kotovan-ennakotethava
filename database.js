@@ -7,7 +7,7 @@ db.exec(`
   CREATE TABLE IF NOT EXISTS employees (
     employeeId INTEGER PRIMARY KEY AUTOINCREMENT,
     name VARCHAR(40) NOT NULL,
-    weeklyHours INTEGER NOT NULL DEFAULT 0 CHECK (weeklyHours >= 0),
+    status VARCHAR(10) NOT NULL DEFAULT 'open' CHECK (status IN ('open', 'sick', 'on break')),
     password VARCHAR NOT NULL,
     role VARCHAR NOT NULL
   );
@@ -50,15 +50,15 @@ if (employeeCount === 0) {
    db.exec(`
   BEGIN;
 
-  INSERT INTO employees (employeeId, name, weeklyHours, password, role) VALUES
-    (1, 'Morgan Manager', 40, 'demo123', 'manager'),
-    (2, 'Alex Cleaner',   35, 'demo123', 'cleaner'),
-    (3, 'Bailey Cleaner', 30, 'demo123', 'cleaner'),
-    (4, 'Casey Cleaner',  32, 'demo123', 'cleaner'),
-    (5, 'Drew Cleaner',   25, 'demo123', 'cleaner'),
-    (6, 'Evan Cleaner',   40, 'demo123', 'cleaner'),
-    (7, 'Frankie Cleaner',28, 'demo123', 'cleaner'),
-    (8, 'Gray Cleaner',   20, 'demo123', 'cleaner');
+  INSERT INTO employees (employeeId, name, status, password, role) VALUES
+    (1, 'Morgan Manager', 'open', 'demo123', 'manager'),
+    (2, 'Alex Cleaner',   'open', 'demo123', 'cleaner'),
+    (3, 'Bailey Cleaner', 'on break', 'demo123', 'cleaner'),
+    (4, 'Casey Cleaner',  'sick', 'demo123', 'cleaner'),
+    (5, 'Drew Cleaner',   'open', 'demo123', 'cleaner'),
+    (6, 'Evan Cleaner',   'on break', 'demo123', 'cleaner'),
+    (7, 'Frankie Cleaner', 'sick', 'demo123', 'cleaner'),
+    (8, 'Gray Cleaner',   'open', 'demo123', 'cleaner');
 
   INSERT INTO jobs (jobId, address, date) VALUES
     (1, '10 Oak Street', '2026-11-29'),

@@ -21,13 +21,13 @@ export default function JobsPage() {
    }, [])
    return (
       <>
-         <div>
-            <Link to="/">Log-out</Link>
+         <div className="nav-bar">
+            <Link to="/" className="nav-link">Log-out</Link>
          </div>
          <h2>Job board</h2>
          <div className="job-board">
             {jobs.map(job => (
-               <Link key={job.jobId} to={`/job/managment/${job.jobId}`}>
+               <Link className="job-link" key={job.jobId} to={`/job/managment/${job.jobId}`}>
                   <div className="job-card">
                      <p className="address">address: {job.address}</p>
                      <p className="date">Date: {job.date}</p>

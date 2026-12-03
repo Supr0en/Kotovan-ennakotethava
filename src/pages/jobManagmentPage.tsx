@@ -12,7 +12,12 @@ export default function JobManagmentPage() {
 
    const handleAddEmployee = async () => {
       try {
-         addEmployeeToJob(Number(id), selectedEmployeeId)
+         const { message } = await addEmployeeToJob(Number(id), selectedEmployeeId)
+         if (message != undefined) {
+            alert(message)
+         } else {
+            alert(`Succesfully added employee`)
+         }
          const updatedEmployees = await fetchEmployeesInJob(Number(id))
          setEmployees(updatedEmployees ?? employees)
       } catch (error) {
@@ -53,11 +58,11 @@ export default function JobManagmentPage() {
 
    return (
       <>
-         <div>
-            <Link to="/">Log-out</Link>
+         <div className="nav-bar">
+            <Link to="/" className="nav-link">Log-out</Link>
+            <Link to="/jobs" className="nav-link">Previous page</Link>
          </div>
          <h2>Job Managment</h2>
-
          <div className="information-header">
             <h3>Location: {jobDetails?.address}</h3>
             <h3>Date: {jobDetails?.date}</h3>
@@ -68,8 +73,9 @@ export default function JobManagmentPage() {
                <thead>
                   <tr>
                      <th>Employee's name</th>
+                     <th>Status</th>
                      <th>Role</th>
-                     { localStorage.getItem("minidemoRole") == "manager" ?
+                     {localStorage.getItem("minidemoRole") == "manager" ?
                         <th>Actions</th> : <></>
                      }
                   </tr>
@@ -78,6 +84,7 @@ export default function JobManagmentPage() {
                   {employees.map(employee => (
                      <tr key={employee.employeeId}>
                         <td>{employee.name}</td>
+                        <td>{employee.status}</td>
                         <td>{employee.role}</td>
                         {localStorage.getItem("minidemoRole") == "manager" ? <td><button onClick={() => handleRemoveEmployee(employee.employeeId, employee.name)}>Remove</button></td> : <></>}
                      </tr>
@@ -93,12 +100,13 @@ export default function JobManagmentPage() {
                            </select>
                         </td>
                         <td></td>
+                        <td></td>
                         <td><button onClick={() => handleAddEmployee()}>Add</button></td>
                      </tr> : <></>
                   }
                </tbody>
             </table>
-            <Link to={`/job/checklist/${id}`}><h3>Work checklist</h3></Link>
+            <Link to={`/job/checklist/${id}`} className="checklist-link"><h3>Move to checklist</h3></Link>
          </div>
 
       </>

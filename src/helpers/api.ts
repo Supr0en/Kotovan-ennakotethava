@@ -109,7 +109,7 @@ export const removeEmployeeFromJob = async (jobId: number, employeeId: number) =
    try {
       const response = await fetch(`/api/job-employees/ByJobId/${jobId}/remove/${employeeId}`, { method: 'DELETE' })
       if (!response.ok) {
-         throw new Error(`removing failed: ${response.status}`)
+         throw new Error(`removing employee from job: ${response.status}`)
       }
       return response.json()
    } catch (error) {
@@ -121,7 +121,7 @@ export const addEmployeeToJob = async (jobId: number, employeeId: number) => {
    try {
       const response = await fetch(`/api/job-employees/ByJobId/${jobId}/add/${employeeId}`, { method: 'POST' })
       if (!response.ok) {
-         throw new Error(`removing failed: ${response.status}`)
+         throw new Error(`Adding employee from job: ${response.status}`)
       }
       return response.json()
    } catch (error) {
@@ -140,7 +140,7 @@ export const approveTask = async (jobId: number, checklistId: number) => {
       return message
    } catch (error) {
       console.log('Error while aproving task', error)
-      return "something when't wrong"
+      return "something when't wrong while aprving"
    }
 }
 export const submitTask = async (jobId: number, checklistId: number) => {
@@ -153,6 +153,6 @@ export const submitTask = async (jobId: number, checklistId: number) => {
       return message
    } catch (error) {
       console.log('Error while submiting task', error)
-      return "something when't wrong"
+      return "something when't wrong submiting"
    }
 }

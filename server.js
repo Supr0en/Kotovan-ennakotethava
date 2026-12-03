@@ -1,11 +1,23 @@
 import express from 'express'
 import db from './database.js'
+import path from 'node:path'
+import {fileURLToPath} from 'node:url'
 
 const app = express()
+const __dirname = path.dirname(fileURLToPath(import.meta.url))
+
 app.use(express.json())
 
-app.listen(3000, () => {
-   console.log('Express listening on port 3000')
+app.use(express.static(path.join(__dirname, 'dist')))
+
+app.use((req, res, next) => {
+  if (req.method !== 'GET' || req.path.startsWith('/api')) return next()
+  res.sendFile(path.join(__dirname, 'dist', 'index.html'))
+})
+
+const port = process.env.PORT || 3000
+app.listen(port, '0.0.0.0', () => {
+  console.log(`Express listening on port ${port}`)
 })
 
 app.post('/api/login', (request, response) => {
@@ -31,7 +43,7 @@ app.post('/api/login', (request, response) => {
 
 app.get('/api/employees', (_request, response) => {
    try {
-      const employeeList = db.prepare('SELECT employeeId, name, weeklyHours, role FROM employees').all()
+      const employeeList = db.prepare('SELECT employeeId, name, status, role FROM employees').all()
       response.json(employeeList)
    } catch (error) {
       console.error(error)
@@ -47,7 +59,7 @@ app.get('/api/employees/ByJobId/:id', (request, response) => {
    }
    try {
       const employeeList = db.prepare(`
-         SELECT e.employeeId, e.name, e.role
+         SELECT e.employeeId, e.name, e.role, e.status
          FROM job_employees AS je
          join employees AS e ON e.employeeId = je.employeeId
          WHERE je.jobId = ?
@@ -94,6 +106,13 @@ app.post('/api/job-employees/ByJobId/:jobId/add/:id', (request, response) => {
 
       if (!job) {
          return response.status(404).json({ error: 'Job not found' })
+      }
+      const employeeStatus = db.prepare(`
+         SELECT status from employees WHERE employeeId = ?
+         `).get(employeeId)
+      console.log("employee status" + employeeStatus)
+      if (employeeStatus.status == "sick" || employeeStatus.status == "on break"){
+         return response.json({ message: "Requested employee is eather sick or on break" })
       }
 
       const conflict = db.prepare(`
@@ -217,10 +236,10 @@ app.post('/api/job_checklist/:jobid/approve/:checklistid', (request, response) =
 
       if (result.changes === 0) {
          return response.status(409).json({
-            error: 'Task not found or it is not marked not done'
+            error: 'Task not found or it is not marked pending'
          })
       }
-      return response.status(200).json({ message: "Task succesfully approved" })
+      return response.json({ message: "Task succesfully approved" })
    } catch (error) {
       return response.status(500).json({ error: "Something went wrong while aproving" })
    }
